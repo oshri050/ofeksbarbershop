@@ -1,0 +1,142 @@
+<script>
+function formatDate(dateString) {
+    const parts = dateString.split("-");
+    return ${parts[2]}/${parts[1]}/${parts[0]};
+}
+
+function getBookedSlots() {
+    return JSON.parse(localStorage.getItem("bookedSlots")) || {};
+}
+
+function saveBookedSlot(date, hour) {
+    const bookedSlots = getBookedSlots();
+
+    if (!bookedSlots[date]) {
+        bookedSlots[date] = [];
+    }
+
+    bookedSlots[date].push(hour);
+
+    localStorage.setItem(
+        "bookedSlots",
+        JSON.stringify(bookedSlots)
+    );
+}
+
+function updateHours() {
+
+    const day =
+        document.getElementById("day").value;
+
+    const date =
+        document.getElementById("date").value;
+
+    const hourSelect =
+        document.getElementById("hour");
+
+    hourSelect.innerHTML =
+        '<option value="">בחר שעה</option>';
+
+    let start = 9;
+    let end = 20;
+
+    if (day === "ה") {
+        end = 22;
+    }
+
+    if (day === "ו") {
+        end = 12;
+    }
+
+    const bookedSlots = getBookedSlots();
+    const takenHours =
+        bookedSlots[date] || [];
+
+    for (let hour = start; hour < end; hour++) {
+
+        ["00", "30"].forEach(min => {
+
+            const time =
+                hour.toString().padStart(2, "0")
+                + ":" + min;
+
+            if (!takenHours.includes(time)) {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = time;
+                option.textContent = time;
+
+                hourSelect.appendChild(option);
+            }
+        });
+    }
+}
+
+document
+.getElementById("date")
+.addEventListener("change", updateHours);
+
+document
+.getElementById("day")
+.addEventListener("change", updateHours);
+
+function bookAppointment() {
+
+    const name =
+        document.getElementById("name").value;
+
+    const phone =
+        document.getElementById("phone").value;
+
+    const date =
+        document.getElementById("date").value;
+
+    const day =
+        document.getElementById("day").value;
+
+    const hour =
+        document.getElementById("hour").value;
+
+    if (
+        !name ||
+        !phone ||
+        !date ||
+        !day ||
+        !hour
+    ) {
+        alert("מלא את כל הפרטים");
+        return;
+    }
+
+    saveBookedSlot(date, hour);
+
+    const formattedDate =
+        formatDate(date);
+
+    const message = `נקבע תור חדש ב-O.S Barbershop
+
+שם: ${name}
+טלפון: ${phone}
+תאריך: ${formattedDate}
+יום: ${day}
+שעה: ${hour}
+
+תודה שיצרת קשר עם O.S Barbershop - אופק שילואן.
+
+ניתן ליצור קשר עם המספר - 0508857222
+
+ניתן גם לקבוע תור בקליק דרך הקישור -
+https://ofeksbarbershop.netlify.app`;
+
+    window.open(
+        https://wa.me/972508857222?text=${encodeURIComponent(message)},
+        "_blank"
+    );
+
+    updateHours();
+
+    alert("התור נשמר בהצלחה");
+}
+</script>
